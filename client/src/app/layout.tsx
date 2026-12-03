@@ -23,9 +23,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const title = "DinkHub (Testing) — Pickleball Booking & Management Platform";
+const title = "DinkHub (Testing) — Book Pickleball Courts Online";
 const description =
-  "Testing environment for DinkHub, the all-in-one pickleball booking and management platform. Bookings made here are not official.";
+  "Find an open pickleball court, book your hour, and pay online in minutes. Join Open Play sessions and clubs. Testing environment: bookings made here are not official.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
         url: "/metadataImage.png",
         width: 4560,
         height: 2565,
-        alt: "DinkHub — Pickleball Booking & Management Platform",
+        alt: "DinkHub — Book pickleball courts online",
       },
     ],
     locale: "en_US",

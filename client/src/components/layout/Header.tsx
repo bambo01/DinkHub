@@ -45,7 +45,7 @@ const mobileAccountLinks = [
 // Homepage-only sections that don't have their own route — the header
 // scroll-spies these so "About Us"/"Contact" can show active while the user
 // is anchored on /, since usePathname() never reflects a hash.
-type HomeSection = "home" | "about" | "contact";
+type HomeSection = "home" | "about" | "contact" | "none";
 
 function getActiveHomeSection(): HomeSection {
   // Contact is the last section on the page — once the page has scrolled as
@@ -66,10 +66,12 @@ function getActiveHomeSection(): HomeSection {
     .getElementById("contact")
     ?.getBoundingClientRect().top;
   if (contactTop !== undefined && contactTop <= threshold) return "contact";
-  const aboutTop = document
-    .getElementById("about")
-    ?.getBoundingClientRect().top;
-  if (aboutTop !== undefined && aboutTop <= threshold) return "about";
+  const about = document.getElementById("about")?.getBoundingClientRect();
+  if (about && about.top <= threshold) {
+    // Only while About is still the section under the header; past it
+    // (pricing, events, courts…) nothing in the nav matches what's on screen.
+    return about.bottom > threshold ? "about" : "none";
+  }
   return "home";
 }
 
