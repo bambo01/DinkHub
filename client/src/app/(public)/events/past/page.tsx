@@ -1,4 +1,5 @@
 import { FiCalendar, FiClock } from "react-icons/fi";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -69,7 +70,7 @@ const pastEvents: PastEvent[] = [
 export default function PastEventsPage() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-16">
-      <div className="text-center">
+      <div className="stagger-in text-center">
         <h1 className="text-3xl font-bold text-secondary sm:text-4xl">
           Previous Events
         </h1>
@@ -79,14 +80,17 @@ export default function PastEventsPage() {
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ScrollReveal className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {pastEvents.map((event) => (
           <div
             key={event.title}
-            className="overflow-hidden rounded-xl border border-gray-200 transition-shadow hover:shadow-md"
+            className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lg motion-reduce:hover:translate-y-0"
           >
-            <div className="flex h-40 items-center justify-center bg-gradient-to-br from-secondary to-secondary/70">
-              <FiCalendar className="h-12 w-12 text-primary/80" />
+            <div className="flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br from-secondary to-secondary/70">
+              <FiCalendar
+                aria-hidden="true"
+                className="h-12 w-12 text-primary/80 transition-transform duration-500 ease-out group-hover:scale-110 motion-reduce:group-hover:scale-100"
+              />
             </div>
 
             <div className="p-5">
@@ -114,7 +118,7 @@ export default function PastEventsPage() {
             </div>
           </div>
         ))}
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

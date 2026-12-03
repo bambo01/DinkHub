@@ -1,8 +1,9 @@
-import { FiArrowRight, FiMapPin, FiUsers } from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { OpenPlayCard } from "@/components/openPlay/OpenPlayCard";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { apiFetch } from "@/lib/api";
-import { formatHour, toDateKey } from "@/lib/mock-courts";
+import { toDateKey } from "@/lib/mock-courts";
 import type { Activity } from "@/types/openPlay";
 
 export async function Events() {
@@ -44,56 +45,7 @@ export async function Events() {
           stagger={0.12}
         >
           {activities.map((activity) => (
-            <div
-              key={activity.id}
-              className="overflow-hidden rounded-xl border border-gray-200 transition-shadow hover:shadow-md"
-            >
-              <div className="flex h-32 items-center justify-center overflow-hidden bg-gradient-to-br from-secondary to-secondary/70">
-                {activity.imageUrl ? (
-                  // Uploaded images are served from Supabase Storage's
-                  // public bucket — a plain <img> avoids needing that
-                  // domain allow-listed for next/image.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={activity.imageUrl}
-                    alt={activity.title}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <FiUsers className="h-12 w-12 text-primary/80" />
-                )}
-              </div>
-
-              <div className="p-5">
-                <p className="text-sm font-semibold text-primary">
-                  {new Date(`${activity.eventDate}T00:00:00`).toLocaleDateString(undefined, {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}{" "}
-                  &middot; {formatHour(activity.startHour)} – {formatHour(activity.endHour)}
-                </p>
-                <h3 className="mt-1 font-semibold text-secondary">
-                  {activity.title}
-                </h3>
-                <p className="mt-1 flex items-center gap-1 text-sm text-gray-500">
-                  <FiMapPin className="h-3.5 w-3.5" />
-                  {activity.courts.map((court) => court.name).join(", ")}
-                </p>
-                <div className="mt-3 flex items-center justify-between">
-                  <span className="text-sm text-gray-600">
-                    {activity.confirmedCount}/{activity.capacity} joined
-                  </span>
-                  <LinkButton
-                    href={`/open-play/${activity.id}`}
-                    variant="primary"
-                    className="px-3 py-1.5 text-xs"
-                  >
-                    Join Session
-                  </LinkButton>
-                </div>
-              </div>
-            </div>
+            <OpenPlayCard key={activity.id} activity={activity} />
           ))}
         </ScrollReveal>
       )}

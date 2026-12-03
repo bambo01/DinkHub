@@ -48,9 +48,14 @@ function ParticipantAvatars({
   const shown = participants.slice(0, 10);
   const extra = confirmedCount - shown.length;
 
+  // Avatars pop in one after another once the details have entered. Keyed
+  // by participant, so background refreshes don't replay it; only someone
+  // newly joining animates.
+  const avatarDelay = (index: number) => ({ animationDelay: `${250 + index * 40}ms` });
+
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {shown.map((participant) =>
+      {shown.map((participant, index) =>
         participant.avatarUrl ? (
           // Avatar URLs come from Supabase Storage's public bucket — a
           // plain <img> avoids needing that domain allow-listed for
@@ -61,13 +66,15 @@ function ParticipantAvatars({
             src={participant.avatarUrl}
             alt={participant.name}
             title={participant.name}
-            className="h-9 w-9 rounded-full object-cover"
+            style={avatarDelay(index)}
+            className="h-9 w-9 animate-rise-in rounded-full object-cover ring-2 ring-white"
           />
         ) : (
           <span
             key={participant.id}
             title={participant.name}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/20 text-sm font-semibold text-secondary"
+            style={avatarDelay(index)}
+            className="flex h-9 w-9 animate-rise-in items-center justify-center rounded-full bg-primary/20 text-sm font-semibold text-secondary ring-2 ring-white"
           >
             {participant.name.charAt(0).toUpperCase()}
           </span>
@@ -198,11 +205,16 @@ function OpenPlayDetailContent({ activityId }: { activityId: string }) {
     }
   }
 
-  if (isLoading) {
+  // Only the first load shows the placeholder. Payment polling re-fetches
+  // every few seconds; keeping the loaded page up during those refreshes
+  // avoids the whole page flashing to "Loading…" (and replaying its
+  // entrance) on every poll. A failed background refresh likewise keeps
+  // the last good data on screen.
+  if (isLoading && !activity) {
     return <p className="mx-auto max-w-2xl px-4 py-16 text-sm text-gray-500">Loading…</p>;
   }
 
-  if (loadError || !activity) {
+  if (!activity) {
     return (
       <section className="mx-auto max-w-2xl px-4 py-16 text-center">
         <p className="text-sm text-red-600">{loadError ?? "Session not found"}</p>
@@ -235,9 +247,12 @@ function OpenPlayDetailContent({ activityId }: { activityId: string }) {
     <section className="mx-auto max-w-2xl px-4 py-12">
       <Link
         href="/open-play"
-        className="flex items-center gap-1.5 text-sm font-medium text-secondary hover:underline"
+        className="group inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:underline"
       >
-        <FiArrowLeft className="h-4 w-4" />
+        <FiArrowLeft
+          aria-hidden="true"
+          className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5"
+        />
         Back to Open Play
       </Link>
 
@@ -253,7 +268,7 @@ function OpenPlayDetailContent({ activityId }: { activityId: string }) {
             className="h-48 w-full object-cover"
           />
         )}
-        <div className="p-6">
+        <div className="stagger-in p-6">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h1 className="text-2xl font-bold text-secondary">{activity.title}</h1>
             <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-secondary">
@@ -304,172 +319,188 @@ function OpenPlayDetailContent({ activityId }: { activityId: string }) {
           </div>
 
           <div className="mt-6 border-t border-gray-100 pt-6">
-            {myBooking?.status === "CONFIRMED" ? (
-              <div className="rounded-md bg-primary/15 p-4 text-center">
-                <p className="flex items-center justify-center gap-1.5 text-sm font-semibold text-secondary">
-                  <FiCheckCircle className="h-4 w-4" />
-                  You&apos;re in!
-                </p>
-                {myBooking.slots > 1 && (
-                  <p className="mt-1 text-xs text-secondary">
-                    {myBooking.slots} players — you + {myBooking.guestNames.join(", ")}
+            {/* Re-keyed whenever the booking state changes (form → reserved
+                → confirmed), so each new state rises in rather than
+                swapping instantly. */}
+            <div
+              key={`${myBooking?.status ?? "none"}-${paymentOutcome ?? ""}-${stillConfirming}-${Boolean(user)}-${isJoinable}`}
+              className="animate-rise-in"
+            >
+              {myBooking?.status === "CONFIRMED" ? (
+                <div className="rounded-md bg-primary/15 p-4 text-center">
+                  <p className="flex items-center justify-center gap-1.5 text-sm font-semibold text-secondary">
+                    <FiCheckCircle aria-hidden="true" className="h-4 w-4 animate-pop" />
+                    You&apos;re in!
                   </p>
-                )}
-                <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  Reference
-                </p>
-                <p className="text-lg font-bold text-secondary">{myBooking.referenceNumber}</p>
-                <div className="mt-3 flex justify-center">
-                  <QRCodeSVG
-                    value={`${window.location.origin}/verify/${myBooking.referenceNumber}`}
-                    size={160}
-                  />
-                </div>
-                <p className="mt-2 text-xs text-gray-500">Show this at check-in</p>
-              </div>
-            ) : stillConfirming ? (
-              <div className="rounded-md bg-amber-50 p-4 text-center">
-                <p className="text-sm text-amber-800">
-                  This is taking longer than expected. Your reservation is still
-                  pending — check again in a moment.
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setPollAttempt(0)}
-                  className="mt-3 w-full"
-                >
-                  Check Again
-                </Button>
-              </div>
-            ) : myBooking?.status === "PENDING_PAYMENT" && paymentOutcome === "success" ? (
-              <div className="rounded-md bg-gray-50 p-4 text-center text-sm text-gray-600">
-                Confirming your payment…
-              </div>
-            ) : myBooking?.status === "PENDING_PAYMENT" ? (
-              <div className="rounded-md bg-amber-50 p-4 text-center">
-                <p className="text-sm text-amber-800">
-                  {paymentOutcome === "cancelled"
-                    ? "Payment was cancelled. Your spot is still reserved — finish paying to confirm it."
-                    : "Your spot is reserved but not yet paid."}
-                </p>
-                {myBooking.slots > 1 && (
-                  <p className="mt-1 text-xs text-amber-700">
-                    {myBooking.slots} players — you + {myBooking.guestNames.join(", ")} — ₱
-                    {myBooking.amount.toFixed(2)} total
-                  </p>
-                )}
-                {actionError && <p className="mt-2 text-sm text-red-600">{actionError}</p>}
-                <PaymentTestNotice />
-                <Button
-                  type="button"
-                  variant="primary"
-                  disabled={isJoining}
-                  onClick={() => startPayment(myBooking.id)}
-                  className="mt-3 w-full"
-                >
-                  {isJoining ? "Redirecting…" : "Complete Payment"}
-                </Button>
-              </div>
-            ) : !authLoading && !user ? (
-              <div className="rounded-md bg-secondary/5 p-4 text-center">
-                <p className="text-sm text-secondary">
-                  You need to be logged in to join this session.
-                </p>
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-center">
-                  <LinkButton
-                    href={`/login?redirect=${encodeURIComponent(loginRedirect)}`}
-                    icon={FiLogIn}
-                    variant="primary"
-                  >
-                    Login
-                  </LinkButton>
-                  <LinkButton
-                    href={`/register?redirect=${encodeURIComponent(loginRedirect)}`}
-                    icon={FiUserPlus}
-                    variant="outline"
-                  >
-                    Register
-                  </LinkButton>
-                </div>
-              </div>
-            ) : !isJoinable ? (
-              <div className="rounded-md bg-gray-100 p-4 text-center text-sm text-gray-500">
-                {activity.status !== "ACTIVE"
-                  ? "This session is no longer available."
-                  : "This session is full."}
-              </div>
-            ) : (
-              <>
-                <div className="mb-4">
-                  <p className="text-sm font-medium text-secondary">
-                    Bringing guests? <span className="font-normal text-gray-400">(optional)</span>
-                  </p>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Each guest just needs a name — no account required — and adds one
-                    slot to your booking.
-                  </p>
-                  <div className="mt-2 space-y-2">
-                    {guestNames.map((name, index) => (
-                      <div key={index} className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={name}
-                          onChange={(event) => updateGuestName(index, event.target.value)}
-                          placeholder="Guest name"
-                          className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeGuest(index)}
-                          aria-label="Remove guest"
-                          className="text-gray-400 hover:text-red-600"
-                        >
-                          <FiTrash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setGuestNames((prev) => [...prev, ""])}
-                    disabled={!canAddGuest}
-                    className="mt-2 flex items-center gap-1.5 text-xs font-medium text-secondary hover:underline disabled:cursor-not-allowed disabled:text-gray-300 disabled:no-underline"
-                  >
-                    <FiPlus className="h-3.5 w-3.5" />
-                    Add a guest
-                  </button>
-                  {!canAddGuest && (
-                    <p className="mt-1 text-xs text-gray-400">
-                      Only {activity.spotsLeft} spot{activity.spotsLeft === 1 ? "" : "s"} left.
+                  {myBooking.slots > 1 && (
+                    <p className="mt-1 text-xs text-secondary">
+                      {myBooking.slots} players — you + {myBooking.guestNames.join(", ")}
                     </p>
                   )}
-                </div>
-
-                {totalSlots > 1 && (
-                  <div className="mb-4 flex items-center justify-between border-t border-gray-100 pt-4 text-sm">
-                    <span className="text-gray-600">
-                      ₱{activity.pricePerSlot.toFixed(2)} &times; {totalSlots} players
-                    </span>
-                    <span className="font-semibold text-secondary">
-                      ₱{totalAmount.toFixed(2)}
-                    </span>
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Reference
+                  </p>
+                  <p className="text-lg font-bold text-secondary">{myBooking.referenceNumber}</p>
+                  <div className="mt-3 flex justify-center">
+                    <QRCodeSVG
+                      value={`${window.location.origin}/verify/${myBooking.referenceNumber}`}
+                      size={160}
+                    />
                   </div>
-                )}
+                  <p className="mt-2 text-xs text-gray-500">Show this at check-in</p>
+                </div>
+              ) : stillConfirming ? (
+                <div className="rounded-md bg-amber-50 p-4 text-center">
+                  <p className="text-sm text-amber-800">
+                    This is taking longer than expected. Your reservation is still
+                    pending — check again in a moment.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setPollAttempt(0)}
+                    className="mt-3 w-full"
+                  >
+                    Check Again
+                  </Button>
+                </div>
+              ) : myBooking?.status === "PENDING_PAYMENT" && paymentOutcome === "success" ? (
+                <div className="rounded-md bg-gray-50 p-4 text-center text-sm text-gray-600">
+                  Confirming your payment…
+                </div>
+              ) : myBooking?.status === "PENDING_PAYMENT" ? (
+                <div className="rounded-md bg-amber-50 p-4 text-center">
+                  <p className="text-sm text-amber-800">
+                    {paymentOutcome === "cancelled"
+                      ? "Payment was cancelled. Your spot is still reserved — finish paying to confirm it."
+                      : "Your spot is reserved but not yet paid."}
+                  </p>
+                  {myBooking.slots > 1 && (
+                    <p className="mt-1 text-xs text-amber-700">
+                      {myBooking.slots} players — you + {myBooking.guestNames.join(", ")} — ₱
+                      {myBooking.amount.toFixed(2)} total
+                    </p>
+                  )}
+                  {actionError && (
+                    <p key={actionError} role="alert" className="mt-2 animate-rise-in text-sm text-red-600">
+                      {actionError}
+                    </p>
+                  )}
+                  <PaymentTestNotice />
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={isJoining}
+                    onClick={() => startPayment(myBooking.id)}
+                    className="mt-3 w-full"
+                  >
+                    {isJoining ? "Redirecting…" : "Complete Payment"}
+                  </Button>
+                </div>
+              ) : !authLoading && !user ? (
+                <div className="rounded-md bg-secondary/5 p-4 text-center">
+                  <p className="text-sm text-secondary">
+                    You need to be logged in to join this session.
+                  </p>
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-center">
+                    <LinkButton
+                      href={`/login?redirect=${encodeURIComponent(loginRedirect)}`}
+                      icon={FiLogIn}
+                      variant="primary"
+                    >
+                      Login
+                    </LinkButton>
+                    <LinkButton
+                      href={`/register?redirect=${encodeURIComponent(loginRedirect)}`}
+                      icon={FiUserPlus}
+                      variant="outline"
+                    >
+                      Register
+                    </LinkButton>
+                  </div>
+                </div>
+              ) : !isJoinable ? (
+                <div className="rounded-md bg-gray-100 p-4 text-center text-sm text-gray-500">
+                  {activity.status !== "ACTIVE"
+                    ? "This session is no longer available."
+                    : "This session is full."}
+                </div>
+              ) : (
+                <>
+                  <div className="mb-4">
+                    <p className="text-sm font-medium text-secondary">
+                      Bringing guests? <span className="font-normal text-gray-400">(optional)</span>
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500">
+                      Each guest just needs a name — no account required — and adds one
+                      slot to your booking.
+                    </p>
+                    <div className="mt-2 space-y-2">
+                      {guestNames.map((name, index) => (
+                        <div key={index} className="flex animate-rise-in items-center gap-2">
+                          <input
+                            type="text"
+                            value={name}
+                            onChange={(event) => updateGuestName(index, event.target.value)}
+                            placeholder="Guest name"
+                            className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeGuest(index)}
+                            aria-label="Remove guest"
+                            className="text-gray-400 hover:text-red-600"
+                          >
+                            <FiTrash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setGuestNames((prev) => [...prev, ""])}
+                      disabled={!canAddGuest}
+                      className="mt-2 flex items-center gap-1.5 text-xs font-medium text-secondary hover:underline disabled:cursor-not-allowed disabled:text-gray-300 disabled:no-underline"
+                    >
+                      <FiPlus className="h-3.5 w-3.5" />
+                      Add a guest
+                    </button>
+                    {!canAddGuest && (
+                      <p className="mt-1 text-xs text-gray-400">
+                        Only {activity.spotsLeft} spot{activity.spotsLeft === 1 ? "" : "s"} left.
+                      </p>
+                    )}
+                  </div>
 
-                {actionError && <p className="mb-3 text-sm text-red-600">{actionError}</p>}
-                <PaymentTestNotice />
-                <Button
-                  type="button"
-                  variant="primary"
-                  disabled={isJoining || authLoading || isLoadingBooking}
-                  onClick={handleJoin}
-                  className="mt-4 w-full"
-                >
-                  {isJoining ? "Joining…" : `Join & Pay ₱${totalAmount.toFixed(2)}`}
-                </Button>
-              </>
-            )}
+                  {totalSlots > 1 && (
+                    <div className="mb-4 flex animate-rise-in items-center justify-between border-t border-gray-100 pt-4 text-sm">
+                      <span className="text-gray-600">
+                        ₱{activity.pricePerSlot.toFixed(2)} &times; {totalSlots} players
+                      </span>
+                      <span className="font-semibold text-secondary">
+                        ₱{totalAmount.toFixed(2)}
+                      </span>
+                    </div>
+                  )}
+
+                  {actionError && (
+                    <p key={actionError} role="alert" className="mb-3 animate-rise-in text-sm text-red-600">
+                      {actionError}
+                    </p>
+                  )}
+                  <PaymentTestNotice />
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={isJoining || authLoading || isLoadingBooking}
+                    onClick={handleJoin}
+                    className="mt-4 w-full"
+                  >
+                    {isJoining ? "Joining…" : `Join & Pay ₱${totalAmount.toFixed(2)}`}
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { FiCheckCircle, FiLock, FiXCircle } from "react-icons/fi";
+import { AuthShell } from "@/components/layout/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { apiFetch, ApiError } from "@/lib/api";
@@ -61,101 +62,107 @@ export default function ResetPasswordPage() {
 
   if (!accessToken) {
     return (
-      <section className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-          <FiXCircle className="h-7 w-7" />
-        </span>
-        <h1 className="mt-4 text-xl font-bold text-secondary">
-          Invalid or expired link
-        </h1>
-        <p className="mt-2 text-sm text-gray-600">
-          This password reset link is missing or no longer valid. Request a
-          new one.
-        </p>
-        <LinkButton href="/forgot-password" variant="primary" className="mt-6 justify-center">
-          Request New Link
-        </LinkButton>
-      </section>
+      <AuthShell>
+        <div className="flex flex-col text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+            <FiXCircle aria-hidden="true" className="h-7 w-7" />
+          </span>
+          <h1 className="mt-4 text-xl font-bold text-secondary">
+            Invalid or expired link
+          </h1>
+          <p className="mt-2 text-sm text-gray-600">
+            This password reset link is missing or no longer valid. Request a
+            new one.
+          </p>
+          <LinkButton href="/forgot-password" variant="primary" className="mt-6 justify-center">
+            Request New Link
+          </LinkButton>
+        </div>
+      </AuthShell>
     );
   }
 
   if (isSuccess) {
     return (
-      <section className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary">
-          <FiCheckCircle className="h-7 w-7" />
-        </span>
-        <h1 className="mt-4 text-xl font-bold text-secondary">Password updated</h1>
-        <p className="mt-2 text-sm text-gray-600">
-          You can now log in with your new password.
-        </p>
-        <LinkButton href="/login" variant="primary" className="mt-6 justify-center">
-          Go to Login
-        </LinkButton>
-      </section>
+      <AuthShell>
+        <div className="flex flex-col text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary">
+            <FiCheckCircle aria-hidden="true" className="h-7 w-7 animate-pop" />
+          </span>
+          <h1 className="mt-4 text-xl font-bold text-secondary">Password updated</h1>
+          <p className="mt-2 text-sm text-gray-600">
+            You can now log in with your new password.
+          </p>
+          <LinkButton href="/login" variant="primary" className="mt-6 justify-center">
+            Go to Login
+          </LinkButton>
+        </div>
+      </AuthShell>
     );
   }
 
   return (
-    <section className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-16">
-      <div className="rounded-xl border border-gray-200 p-8">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-secondary">Set a new password</h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Choose a new password for your account.
-          </p>
+    <AuthShell>
+      <div className="text-center">
+        <h1 className="text-2xl font-bold text-secondary">Set a new password</h1>
+        <p className="mt-2 text-sm text-gray-600">
+          Choose a new password for your account.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <div>
+          <label
+            htmlFor="newPassword"
+            className="mb-1 block text-sm font-medium text-secondary"
+          >
+            New Password
+          </label>
+          <input
+            id="newPassword"
+            type="password"
+            required
+            minLength={8}
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="newPassword"
-              className="mb-1 block text-sm font-medium text-secondary"
-            >
-              New Password
-            </label>
-            <input
-              id="newPassword"
-              type="password"
-              required
-              minLength={8}
-              value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="confirmPassword"
-              className="mb-1 block text-sm font-medium text-secondary"
-            >
-              Confirm New Password
-            </label>
-            <input
-              id="confirmPassword"
-              type="password"
-              required
-              minLength={8}
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-            />
-          </div>
-
-          {error && <p className="text-sm text-red-600">{error}</p>}
-
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-1.5"
+        <div>
+          <label
+            htmlFor="confirmPassword"
+            className="mb-1 block text-sm font-medium text-secondary"
           >
-            <FiLock className="h-4 w-4" />
-            {isSubmitting ? "Updating…" : "Update Password"}
-          </Button>
-        </form>
-      </div>
-    </section>
+            Confirm New Password
+          </label>
+          <input
+            id="confirmPassword"
+            type="password"
+            required
+            minLength={8}
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
+          />
+        </div>
+
+        {error && (
+          <p key={error} role="alert" className="animate-rise-in text-sm text-red-600">
+            {error}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={isSubmitting}
+          className="flex w-full items-center justify-center gap-1.5"
+        >
+          <FiLock className="h-4 w-4" />
+          {isSubmitting ? "Updating…" : "Update Password"}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }
