@@ -99,7 +99,7 @@ export function PostComments({
             {comments.map((comment) => {
               const canDelete = isAdmin || comment.author.id === user?.id;
               return (
-                <li key={comment.id} className="group flex items-start gap-2">
+                <li key={comment.id} className="group flex animate-rise-in items-start gap-2">
                   <Avatar author={comment.author} />
                   <div className="min-w-0 flex-1 text-sm text-gray-700">
                     <p className="whitespace-pre-wrap wrap-break-word">
@@ -129,7 +129,11 @@ export function PostComments({
 
       {actions}
 
-      {error && <p className="px-4 pb-2 text-xs text-red-600">{error}</p>}
+      {error && (
+        <p key={error} role="alert" className="animate-rise-in px-4 pb-2 text-xs text-red-600">
+          {error}
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-gray-100 px-4 py-3">
         <input

@@ -6,8 +6,12 @@ import { QRCodeSVG } from "qrcode.react";
 import { FiAlertTriangle, FiCalendar, FiCheckCircle, FiClock, FiXCircle } from "react-icons/fi";
 import { BookingList } from "@/components/bookings/BookingList";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthContext";
+import { cn } from "@/lib/utils";
 import { apiFetch, ApiError } from "@/lib/api";
 import { formatHour, toDateKey } from "@/lib/mock-courts";
 import { courtBookingToDisplay, openPlayBookingToDisplay, type DisplayBooking } from "@/lib/booking-display";
@@ -35,13 +39,45 @@ function IconPanel({
   }[tone];
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-12 text-center">
+    // Keyed by title so each state change (loading → confirming → confirmed)
+    // replays the entrance instead of swapping text in place.
+    <section key={title} className="stagger-in mx-auto max-w-2xl px-4 py-12 text-center">
       <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${toneClasses}`}>
-        <Icon className="h-7 w-7" />
+        <Icon
+          aria-hidden="true"
+          className={cn("h-7 w-7", tone === "primary" && "animate-burst [animation-delay:150ms]")}
+        />
       </span>
       <h1 className="mt-4 text-2xl font-bold text-secondary">{title}</h1>
       <div className="mt-2 text-sm text-gray-600">{children}</div>
     </section>
+  );
+}
+
+// Reference number and QR code staff scan at the desk, styled as a ticket
+// stub: a perforated line splits the reference from the code.
+function CheckInTicket({ referenceNumber }: { referenceNumber: string }) {
+  return (
+    <div className="relative mx-auto mt-6 w-fit overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg shadow-secondary/10">
+      <div className="px-8 pt-6 pb-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Reference</p>
+        <p className="mt-1 text-lg font-bold tracking-wide text-secondary">{referenceNumber}</p>
+      </div>
+      <div aria-hidden="true" className="relative border-t-2 border-dashed border-gray-200">
+        <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full border border-gray-200 bg-white" />
+        <span className="absolute -right-3 -top-3 h-6 w-6 rounded-full border border-gray-200 bg-white" />
+      </div>
+      <div className="px-8 pt-5 pb-6">
+        <div className="flex justify-center">
+          <QRCodeSVG
+            value={`${window.location.origin}/verify/${referenceNumber}`}
+            size={180}
+            title={`Check-in code for booking ${referenceNumber}`}
+          />
+        </div>
+        <p className="mt-3 text-xs text-gray-500">Show this at check-in</p>
+      </div>
+    </div>
   );
 }
 
@@ -91,30 +127,38 @@ function UpcomingBookingsView() {
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-12">
-      <div className="flex items-center gap-3">
-        <span className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-primary/15 text-secondary">
-          <FiCalendar className="h-7 w-7" />
-        </span>
-        <div>
-          <h1 className="text-2xl font-bold text-secondary">Bookings</h1>
-          <p className="text-sm text-gray-600">
-            Bookings that aren&apos;t done yet — pending payment or upcoming.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={FiCalendar}
+        title="Bookings"
+        description={<>Bookings that aren&apos;t done yet — pending payment or upcoming.</>}
+      />
 
       <div className="mt-8">
-        {error && <p className="text-sm text-red-600">{error}</p>}
-
-        {!error && isLoading && (
-          <p className="text-sm text-gray-500">Loading…</p>
+        {error && (
+          <p role="alert" className="animate-rise-in text-sm text-red-600">
+            {error}
+          </p>
         )}
 
+        {!error && isLoading && <ListSkeleton label="Loading bookings…" />}
+
         {!error && !isLoading && upcomingBookings.length === 0 && (
-          <p className="text-sm text-gray-500">
-            You don&apos;t have any upcoming bookings. Once you book a court,
-            it&apos;ll show up here until it&apos;s played.
-          </p>
+          <EmptyState
+            icon={FiCalendar}
+            title="No upcoming bookings"
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <LinkButton href="/courts" variant="primary">
+                  Book a Court
+                </LinkButton>
+                <LinkButton href="/open-play" variant="outline">
+                  Join Open Play
+                </LinkButton>
+              </div>
+            }
+          >
+            Once you book a court, it&apos;ll show up here until it&apos;s played.
+          </EmptyState>
         )}
 
         {!error && !isLoading && upcomingBookings.length > 0 && (
@@ -202,21 +246,7 @@ function SingleBookingView({
           {booking.totalAmount.toFixed(2)} paid.
         </p>
 
-        <div className="mx-auto mt-6 w-fit rounded-xl border border-gray-200 bg-white p-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Reference
-          </p>
-          <p className="mt-1 text-lg font-bold text-secondary">
-            {booking.referenceNumber}
-          </p>
-          <div className="mt-4 flex justify-center">
-            <QRCodeSVG
-              value={`${window.location.origin}/verify/${booking.referenceNumber}`}
-              size={180}
-            />
-          </div>
-          <p className="mt-3 text-xs text-gray-500">Show this at check-in</p>
-        </div>
+        <CheckInTicket referenceNumber={booking.referenceNumber} />
 
         <LinkButton href="/courts" variant="outline" className="mt-6">
           Book Another Court
@@ -364,21 +394,7 @@ function SingleOpenPlayBookingView({
           {booking.amount.toFixed(2)} paid.
         </p>
 
-        <div className="mx-auto mt-6 w-fit rounded-xl border border-gray-200 bg-white p-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Reference
-          </p>
-          <p className="mt-1 text-lg font-bold text-secondary">
-            {booking.referenceNumber}
-          </p>
-          <div className="mt-4 flex justify-center">
-            <QRCodeSVG
-              value={`${window.location.origin}/verify/${booking.referenceNumber}`}
-              size={180}
-            />
-          </div>
-          <p className="mt-3 text-xs text-gray-500">Show this at check-in</p>
-        </div>
+        <CheckInTicket referenceNumber={booking.referenceNumber} />
 
         <LinkButton href="/open-play" variant="outline" className="mt-6">
           Browse Open Play

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -26,6 +26,8 @@ export function UserMenu() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -41,6 +43,20 @@ export function UserMenu() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // While open, Escape closes the menu and puts focus back on its button.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setIsOpen(false);
+      buttonRef.current?.focus();
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   if (!user) return null;
 
   function handleLogout() {
@@ -54,9 +70,15 @@ export function UserMenu() {
   return (
     <div ref={menuRef} className="relative">
       <button
+        ref={buttonRef}
         type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
         onClick={() => setIsOpen((open) => !open)}
-        className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-secondary hover:bg-secondary/5"
+        className={cn(
+          "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-secondary transition-colors hover:bg-secondary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          isOpen && "bg-secondary/5",
+        )}
       >
         {user.avatarUrl ? (
           // Avatar URLs come from Supabase Storage's public bucket — a
@@ -66,7 +88,7 @@ export function UserMenu() {
           <img
             src={user.avatarUrl}
             alt=""
-            className="h-7 w-7 rounded-full object-cover"
+            className="h-7 w-7 rounded-full object-cover ring-2 ring-primary/50"
           />
         ) : (
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/20 text-xs font-semibold text-secondary">
@@ -75,20 +97,27 @@ export function UserMenu() {
         )}
         {displayName}
         <FiChevronDown
-          className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")}
+          aria-hidden="true"
+          className={cn("h-4 w-4 transition-transform duration-200", isOpen && "rotate-180")}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-50 mt-2 w-56 rounded-md border border-gray-200 bg-white py-1 shadow-lg">
+        <div
+          id={panelId}
+          className="absolute right-0 z-50 mt-2 w-56 origin-top-right animate-menu-in rounded-xl border border-gray-200 bg-white p-1 shadow-xl shadow-secondary/10"
+        >
           {menuItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 px-4 py-2 text-sm text-secondary hover:bg-secondary/5"
+              className="group flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-secondary transition-colors hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:outline-none"
             >
-              <item.icon className="h-4 w-4" />
+              <item.icon
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+              />
               {item.label}
             </Link>
           ))}
@@ -96,9 +125,9 @@ export function UserMenu() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 focus-visible:bg-red-50 focus-visible:outline-none"
           >
-            <FiLogOut className="h-4 w-4" />
+            <FiLogOut aria-hidden="true" className="h-4 w-4" />
             Logout
           </button>
         </div>

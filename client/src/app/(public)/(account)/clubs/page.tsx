@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { FiLock, FiUsers } from "react-icons/fi";
+import { FiArrowRight, FiLock, FiUsers } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch, ApiError } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import type { Club } from "@/types/club";
 
 export default function ClubsPage() {
@@ -55,33 +59,47 @@ export default function ClubsPage() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-12">
-      <div className="flex items-center gap-3">
-        <span className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-primary/15 text-secondary">
-          <FiUsers className="h-7 w-7" />
-        </span>
-        <div>
-          <h1 className="text-3xl font-bold text-secondary">Clubs</h1>
-          <p className="mt-1 text-gray-600">
-            Join a club to see the feed, sign up for plays, and chat with the group.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={FiUsers}
+        title="Clubs"
+        description="Join a club to see the feed, sign up for plays, and chat with the group."
+      />
 
-      {error && <p className="mt-6 text-sm text-red-600">{error}</p>}
-      {isLoading && <p className="mt-10 text-sm text-gray-500">Loading clubs…</p>}
+      {error && (
+        <p key={error} role="alert" className="mt-6 animate-rise-in text-sm text-red-600">
+          {error}
+        </p>
+      )}
+      {isLoading && (
+        <ListSkeleton
+          rows={3}
+          label="Loading clubs…"
+          className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          rowClassName="h-48"
+        />
+      )}
       {!isLoading && clubs.length === 0 && !error && (
-        <p className="mt-10 text-sm text-gray-500">No clubs yet — check back soon.</p>
+        <EmptyState icon={FiUsers} title="No clubs yet" className="mt-10">
+          Check back soon.
+        </EmptyState>
       )}
 
-      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Cards rise in one after another once the list loads. */}
+      <div className="stagger-in mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {clubs.map((club) => (
-          <div key={club.id} className="rounded-xl border border-gray-200 p-5">
+          <div
+            key={club.id}
+            className={cn(
+              "flex flex-col rounded-xl border bg-white p-5 transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1 hover:shadow-lg motion-reduce:hover:translate-y-0",
+              club.isMember ? "border-primary/40" : "border-gray-200",
+            )}
+          >
             <div className="flex items-center gap-3">
               {club.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={club.imageUrl} alt="" className="h-12 w-12 rounded-full object-cover" />
+                <img src={club.imageUrl} alt="" className="h-12 w-12 rounded-full object-cover ring-2 ring-primary/40 ring-offset-2" />
               ) : (
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/20 font-semibold text-secondary">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/20 font-semibold text-secondary ring-2 ring-primary/40 ring-offset-2">
                   {club.name.charAt(0).toUpperCase()}
                 </span>
               )}
@@ -95,19 +113,31 @@ export default function ClubsPage() {
             {club.description && (
               <p className="mt-1 line-clamp-3 text-sm text-gray-600">{club.description}</p>
             )}
-            <p className="mt-3 text-sm text-gray-500">
+            <p className="mt-3 flex items-center gap-1.5 text-sm text-gray-500">
+              <FiUsers aria-hidden="true" className="h-3.5 w-3.5" />
               {club.memberCount} member{club.memberCount === 1 ? "" : "s"}
+              {club.isMember && (
+                <span className="ml-auto rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-secondary">
+                  Joined
+                </span>
+              )}
             </p>
 
-            <div className="mt-4 flex gap-2">
+            <div className="mt-auto flex gap-2 pt-4">
               {club.isMember ? (
                 <>
-                  <Link
+                  <LinkButton
                     href={`/clubs/${club.id}`}
-                    className="inline-flex flex-1 items-center justify-center rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-secondary hover:opacity-90"
+                    variant="primary"
+                    linkClassName="group flex-1"
+                    className="px-3 py-1.5 text-xs font-semibold"
                   >
-                    Open
-                  </Link>
+                    Open<span className="sr-only"> {club.name}</span>
+                    <FiArrowRight
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+                    />
+                  </LinkButton>
                   <Button
                     variant="outline"
                     className="px-3 py-1.5 text-xs"
@@ -123,7 +153,7 @@ export default function ClubsPage() {
                   disabled={pendingId === club.id}
                   onClick={() => toggleMembership(club)}
                 >
-                  Join Club
+                  {pendingId === club.id ? "Joining…" : "Join Club"}
                 </Button>
               )}
             </div>

@@ -2,6 +2,7 @@
 
 import { ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { LoadingBall } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthContext";
 
 export default function AccountLayout({ children }: { children: ReactNode }) {
@@ -15,11 +16,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
   }, [isLoading, user, router]);
 
   if (isLoading || !user) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center text-sm text-gray-500">
-        Loading…
-      </div>
-    );
+    return <LoadingBall />;
   }
 
   return <>{children}</>;

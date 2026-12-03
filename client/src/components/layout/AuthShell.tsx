@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Pickleball } from "@/components/motion/Pickleball";
+import { cn } from "@/lib/utils";
 
 /**
  * Shared frame for the sign-in family of pages (login, register, forgot /
@@ -7,7 +8,7 @@ import { Pickleball } from "@/components/motion/Pickleball";
  * it. The card rises in and its sections follow in a short stagger, all in
  * CSS, so it plays on first paint and needs no JavaScript.
  */
-export function AuthShell({ children }: { children: ReactNode }) {
+export function AuthShell({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <section className="relative isolate flex min-h-[calc(100svh-5rem)] items-center justify-center overflow-hidden bg-[#f4f7ea] px-4 py-16">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -22,7 +23,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       </div>
 
       <div className="stagger-in w-full max-w-md">
-        <div className="stagger-in rounded-2xl border border-gray-100 bg-white p-8 shadow-xl shadow-secondary/10">
+        <div className={cn("stagger-in rounded-2xl border border-gray-100 bg-white p-8 shadow-xl shadow-secondary/10", className)}>
           {children}
         </div>
       </div>

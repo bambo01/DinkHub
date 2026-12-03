@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { FiClock } from "react-icons/fi";
 import { BookingList } from "@/components/bookings/BookingList";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch, ApiError } from "@/lib/api";
 import { toDateKey } from "@/lib/mock-courts";
@@ -53,27 +57,29 @@ export default function BookingHistoryPage() {
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-12">
-      <div className="flex items-center gap-3">
-        <span className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-primary/15 text-secondary">
-          <FiClock className="h-7 w-7" />
-        </span>
-        <div>
-          <h1 className="text-2xl font-bold text-secondary">Booking History</h1>
-          <p className="text-sm text-gray-600">Your previous bookings.</p>
-        </div>
-      </div>
+      <PageHeader icon={FiClock} title="Booking History" description="Your previous bookings." />
 
       <div className="mt-8">
-        {error && <p className="text-sm text-red-600">{error}</p>}
-
-        {!error && isLoading && (
-          <p className="text-sm text-gray-500">Loading…</p>
+        {error && (
+          <p role="alert" className="animate-rise-in text-sm text-red-600">
+            {error}
+          </p>
         )}
 
+        {!error && isLoading && <ListSkeleton label="Loading bookings…" />}
+
         {!error && !isLoading && pastBookings.length === 0 && (
-          <p className="text-sm text-gray-500">
-            You don&apos;t have any past bookings yet.
-          </p>
+          <EmptyState
+            icon={FiClock}
+            title="No past bookings yet"
+            action={
+              <LinkButton href="/courts" variant="primary">
+                Book a Court
+              </LinkButton>
+            }
+          >
+            Games you&apos;ve played will show up here.
+          </EmptyState>
         )}
 
         {!error && !isLoading && pastBookings.length > 0 && (

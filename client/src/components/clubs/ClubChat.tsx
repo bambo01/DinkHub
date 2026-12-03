@@ -21,7 +21,7 @@ export function ClubChat({ clubId }: { clubId: string }) {
   // The poll loop reads the latest id through a ref so the interval doesn't
   // need to be torn down and recreated on every incoming message.
   const lastIdRef = useRef(0);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   function appendMessages(incoming: ClubMessage[]) {
     if (incoming.length === 0) return;
@@ -70,8 +70,11 @@ export function ClubChat({ clubId }: { clubId: string }) {
     };
   }, [clubId, accessToken]);
 
+  // Keep the newest message in view. Scrolls only the message list:
+  // scrollIntoView would also scroll the page to bring the chat box on screen.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
+    const list = scrollRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [messages.length]);
 
   async function handleSend(event: FormEvent) {
@@ -97,8 +100,12 @@ export function ClubChat({ clubId }: { clubId: string }) {
 
   return (
     <div className="flex h-[32rem] flex-col rounded-xl border border-gray-200 bg-white">
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
-        {isLoading && <p className="text-sm text-gray-500">Loading chat…</p>}
+      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4">
+        {isLoading && (
+          <p role="status" className="text-sm text-gray-500 motion-safe:animate-pulse">
+            Loading chat…
+          </p>
+        )}
         {!isLoading && messages.length === 0 && (
           <p className="text-sm text-gray-500">No messages yet — say hi 👋</p>
         )}
@@ -106,7 +113,10 @@ export function ClubChat({ clubId }: { clubId: string }) {
         {messages.map((message) => {
           const isMine = message.author.id === user?.id;
           return (
-            <div key={message.id} className={cn("flex gap-2", isMine && "flex-row-reverse")}>
+            <div
+              key={message.id}
+              className={cn("flex animate-rise-in gap-2", isMine && "flex-row-reverse")}
+            >
               <Avatar author={message.author} />
               <div className={cn("max-w-[75%]", isMine && "text-right")}>
                 <p className="text-xs text-gray-400">
@@ -128,10 +138,13 @@ export function ClubChat({ clubId }: { clubId: string }) {
             </div>
           );
         })}
-        <div ref={bottomRef} />
       </div>
 
-      {error && <p className="px-4 pb-2 text-xs text-red-600">{error}</p>}
+      {error && (
+        <p key={error} role="alert" className="animate-rise-in px-4 pb-2 text-xs text-red-600">
+          {error}
+        </p>
+      )}
 
       <form onSubmit={handleSend} className="flex gap-2 border-t border-gray-200 p-3">
         <input
@@ -145,9 +158,12 @@ export function ClubChat({ clubId }: { clubId: string }) {
           type="submit"
           disabled={isSending || !draft.trim()}
           aria-label="Send message"
-          className="flex items-center justify-center rounded-md bg-primary px-4 text-secondary hover:opacity-90 disabled:opacity-50"
+          className="group flex items-center justify-center rounded-md bg-primary px-4 text-secondary transition-[opacity,transform] duration-200 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 disabled:opacity-50"
         >
-          <FiSend className="h-4 w-4" />
+          <FiSend
+            aria-hidden="true"
+            className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-disabled:translate-x-0 group-disabled:translate-y-0 motion-reduce:transform-none"
+          />
         </button>
       </form>
     </div>

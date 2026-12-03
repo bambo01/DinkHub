@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import { Avatar, authorName } from "@/components/clubs/Avatar";
 import { PostComments } from "@/components/clubs/PostComments";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch, ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -254,8 +255,12 @@ export function ClubFeed({
         </div>
       </form>
 
-      {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-      {isLoading && <p className="mt-6 text-sm text-gray-500">Loading feed…</p>}
+      {error && (
+        <p key={error} role="alert" className="mt-4 animate-rise-in text-sm text-red-600">
+          {error}
+        </p>
+      )}
+      {isLoading && <ListSkeleton rows={2} label="Loading feed…" className="mt-5 space-y-5" rowClassName="h-72" />}
       {!isLoading && posts.length === 0 && (
         <p className="mt-8 text-center text-sm text-gray-500">
           No posts yet — share the first photo.
@@ -273,7 +278,7 @@ export function ClubFeed({
             <li
               key={post.id}
               className={cn(
-                "overflow-hidden rounded-xl border border-gray-200 bg-white",
+                "animate-rise-in overflow-hidden rounded-xl border border-gray-200 bg-white",
                 post.imageUrl && "md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]",
               )}
             >

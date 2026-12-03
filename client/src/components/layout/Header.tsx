@@ -125,7 +125,8 @@ export function Header() {
     if (href === "/#contact")
       return pathname === "/" && activeHomeSection === "contact";
     if (href === "/") return pathname === "/" && activeHomeSection === "home";
-    return pathname === href;
+    // Detail pages (/courts/123, /clubs/abc) keep their section highlighted.
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   return (

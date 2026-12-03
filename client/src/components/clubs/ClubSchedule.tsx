@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { FiCalendar, FiClock, FiMapPin, FiPlus, FiTrash2 } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch, ApiError } from "@/lib/api";
 import { formatHour } from "@/lib/mock-courts";
@@ -221,8 +222,12 @@ export function ClubSchedule({ clubId }: { clubId: string }) {
         </div>
       )}
 
-      {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
-      {isLoading && <p className="text-sm text-gray-500">Loading schedule…</p>}
+      {error && (
+        <p key={error} role="alert" className="mb-4 animate-rise-in text-sm text-red-600">
+          {error}
+        </p>
+      )}
+      {isLoading && <ListSkeleton rows={2} label="Loading schedule…" className="space-y-4" rowClassName="h-40" />}
       {!isLoading && sessions.length === 0 && (
         <p className="text-sm text-gray-500">No plays scheduled yet.</p>
       )}
@@ -237,7 +242,7 @@ export function ClubSchedule({ clubId }: { clubId: string }) {
           const isFull = session.maxPlayers !== null && session.inCount >= session.maxPlayers;
 
           return (
-            <li key={session.id} className="rounded-xl border border-gray-200 bg-white p-5">
+            <li key={session.id} className="animate-rise-in rounded-xl border border-gray-200 bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="font-semibold text-secondary">{session.title}</h3>
