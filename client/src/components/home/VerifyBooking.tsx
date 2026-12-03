@@ -18,7 +18,7 @@ export function VerifyBooking() {
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-12">
-      <div className="rounded-xl border border-gray-200 bg-white p-6 text-center sm:p-8">
+      <div data-pop="" className="rounded-xl border border-gray-200 bg-white p-6 text-center sm:p-8">
         <h2 className="text-xl font-bold text-secondary">Have a Booking Reference?</h2>
         <p className="mt-1 text-sm text-gray-600">
           Enter it below to check your booking — the same thing scanning your

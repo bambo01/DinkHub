@@ -6,6 +6,7 @@ import { Events } from "@/components/home/Events";
 import { VerifyBooking } from "@/components/home/VerifyBooking";
 import { Contact } from "@/components/home/Contact";
 import { Developer } from "@/components/home/Developer";
+import { LandingAnimations } from "@/components/home/LandingAnimations";
 
 // Courts and Events pull live data from the API — always render fresh
 // instead of serving a stale build-time snapshot from Vercel's static cache.
@@ -22,6 +23,7 @@ export default function Home() {
       <VerifyBooking />
       <Contact />
       <Developer />
+      <LandingAnimations />
     </>
   );
 }

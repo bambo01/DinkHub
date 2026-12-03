@@ -38,16 +38,16 @@ export function Contact() {
   return (
     <section id="contact" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20">
       <div className="text-center">
-        <h2 className="text-3xl font-bold text-secondary">Get in Touch</h2>
-        <p className="mt-2 text-gray-600">
+        <h2 data-split="" className="text-3xl font-bold text-secondary">Get in Touch</h2>
+        <p data-reveal="" className="mt-2 text-gray-600">
           Have a question about courts or Open Play? Send us a message.
         </p>
       </div>
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2">
-        <div className="space-y-5">
+        <div data-reveal-group="" className="space-y-5">
           {contactDetails.map((detail) => (
-            <div key={detail.label} className="flex items-start gap-4">
+            <div key={detail.label} data-reveal-item="" className="flex items-start gap-4">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-secondary">
                 <detail.icon className="h-5 w-5" />
               </span>
@@ -63,6 +63,8 @@ export function Contact() {
 
         <form
           onSubmit={handleSubmit}
+          data-reveal=""
+          data-from="right"
           className="rounded-xl border border-gray-200 p-6"
         >
           {isSubmitted ? (
