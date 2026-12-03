@@ -20,10 +20,10 @@ export async function Events() {
     <section className="mx-auto max-w-7xl px-4 py-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-secondary">
+          <h2 data-split="" className="text-3xl font-bold text-secondary">
             Upcoming Open Plays
           </h2>
-          <p className="mt-2 text-gray-600">
+          <p data-reveal="" className="mt-2 text-gray-600">
             Drop-in sessions where you can join by the slot and play with the
             community.
           </p>
@@ -34,15 +34,16 @@ export async function Events() {
       </div>
 
       {activities.length === 0 ? (
-        <p className="mt-10 text-sm text-gray-500">
+        <p data-reveal="" className="mt-10 text-sm text-gray-500">
           No Open Play sessions scheduled right now — check back soon.
         </p>
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div data-reveal-group="" className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
           {activities.map((activity) => (
             <div
               key={activity.id}
-              className="overflow-hidden rounded-xl border border-gray-200 transition-shadow hover:shadow-md"
+              data-reveal-item=""
+              className="group overflow-hidden rounded-xl border border-gray-200 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-md motion-reduce:hover:translate-y-0"
             >
               <div className="flex h-32 items-center justify-center overflow-hidden bg-gradient-to-br from-secondary to-secondary/70">
                 {activity.imageUrl ? (
@@ -53,7 +54,7 @@ export async function Events() {
                   <img
                     src={activity.imageUrl}
                     alt={activity.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:group-hover:scale-100"
                   />
                 ) : (
                   <FiUsers className="h-12 w-12 text-primary/80" />

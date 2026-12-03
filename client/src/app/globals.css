@@ -17,3 +17,29 @@ body {
   color: var(--foreground);
   font-family: var(--font-comfortaa), Arial, Helvetica, sans-serif;
 }
+
+/* Homepage animation (components/home/LandingAnimations.tsx).
+   Elements that animate in start hidden so they don't flash before the
+   script runs. Only when scripts can run and motion is allowed, so
+   no-JS and reduced-motion visitors always see the content. GSAP writes an
+   inline style when it takes over, which ends this rule; if the script
+   never loads, the fallback reveals everything after 3s. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :is(
+      [data-hero-item],
+      [data-hero-feature],
+      [data-split],
+      [data-reveal],
+      [data-reveal-item],
+      [data-pop]
+    ):not([style]) {
+    opacity: 0;
+    animation: landing-fallback 0s 3s forwards;
+  }
+}
+
+@keyframes landing-fallback {
+  to {
+    opacity: 1;
+  }
+}

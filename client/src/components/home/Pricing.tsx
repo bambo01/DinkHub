@@ -73,19 +73,20 @@ export async function Pricing() {
     <section className="bg-secondary/5 py-20">
       <div className="mx-auto max-w-5xl px-4">
         <div className="text-center">
-          <h2 className="text-3xl font-bold text-secondary">
+          <h2 data-split="" className="text-3xl font-bold text-secondary">
             Simple, Transparent Pricing
           </h2>
-          <p className="mt-2 text-gray-600">
+          <p data-reveal="" className="mt-2 text-gray-600">
             No hidden fees. Pay only for the time you play.
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div data-reveal-group="" className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
           {plans.map((plan) => (
             <div
               key={plan.name}
-              className="flex flex-col rounded-xl border border-gray-200 bg-white p-6"
+              data-reveal-item=""
+              className="flex flex-col rounded-xl border border-gray-200 bg-white p-6 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lg motion-reduce:hover:translate-y-0"
             >
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-secondary">
@@ -105,7 +106,11 @@ export async function Pricing() {
                       Starts at
                     </p>
                     <p>
-                      <span className="text-4xl font-bold text-secondary">
+                      <span
+                        data-count={plan.price}
+                        data-prefix="₱"
+                        className="text-4xl font-bold tabular-nums text-secondary"
+                      >
                         ₱{plan.price}
                       </span>
                       <span className="text-gray-500">{plan.unit}</span>

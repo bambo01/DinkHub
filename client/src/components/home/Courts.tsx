@@ -19,8 +19,8 @@ export async function Courts() {
     <section className="mx-auto max-w-7xl px-4 py-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-secondary">Our Courts</h2>
-          <p className="mt-2 text-gray-600">
+          <h2 data-split="" className="text-3xl font-bold text-secondary">Our Courts</h2>
+          <p data-reveal="" className="mt-2 text-gray-600">
             Premium indoor and outdoor pickleball courts, ready to book.
           </p>
         </div>
@@ -30,15 +30,16 @@ export async function Courts() {
       </div>
 
       {courts.length === 0 ? (
-        <p className="mt-10 text-sm text-gray-500">
+        <p data-reveal="" className="mt-10 text-sm text-gray-500">
           Courts are being set up — check back soon.
         </p>
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-reveal-group="" className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {courts.map((court) => (
             <div
               key={court.id}
-              className="overflow-hidden rounded-xl border border-gray-200 transition-shadow hover:shadow-md"
+              data-reveal-item=""
+              className="group overflow-hidden rounded-xl border border-gray-200 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-md motion-reduce:hover:translate-y-0"
             >
               <div className="relative flex h-36 items-center justify-center overflow-hidden bg-gradient-to-br from-secondary to-secondary/70">
                 {court.imageUrl ? (
@@ -49,7 +50,7 @@ export async function Courts() {
                   <img
                     src={court.imageUrl}
                     alt={court.name}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:group-hover:scale-100"
                   />
                 ) : (
                   <GiTennisCourt className="h-14 w-14 text-primary/80" />

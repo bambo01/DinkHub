@@ -6,11 +6,11 @@ const PORTFOLIO_URL = "https://marklaurencepangan.vercel.app/";
 export function Developer() {
   return (
     <section className="mx-auto max-w-5xl px-4 py-20">
-      <div className="rounded-2xl bg-secondary px-6 py-12 text-center sm:px-12">
+      <div data-pop="" className="rounded-2xl bg-secondary px-6 py-12 text-center sm:px-12">
         <span className="inline-block rounded-full bg-primary/15 px-4 py-1 text-sm font-semibold text-primary">
           Built by Mark Laurence Pangan
         </span>
-        <h2 className="mt-4 text-3xl font-bold text-white">
+        <h2 data-split="" className="mt-4 text-3xl font-bold text-white">
           Want a Booking System Like This?
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-white/80">
