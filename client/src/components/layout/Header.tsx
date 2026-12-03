@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -73,6 +73,11 @@ function getActiveHomeSection(): HomeSection {
   return "home";
 }
 
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -103,6 +108,15 @@ export function Header() {
   }, [pathname]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
+  // Once the page leaves the very top, the header lifts off the content
+  // (shadow + frosted background). Height never changes, so nothing below
+  // it shifts. React only re-renders when the boolean actually flips.
+  const isScrolled = useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY > 8,
+    () => false,
+  );
+
   function isLinkActive(href: string) {
     if (href === "/#about")
       return pathname === "/" && activeHomeSection === "about";
@@ -113,7 +127,17 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-secondary/10 bg-white">
+    <header
+      // Named so page transitions keep the header still while content moves
+      // (see the site-header rules in globals.css).
+      style={{ viewTransitionName: "site-header" }}
+      className={cn(
+        "sticky top-0 z-50 border-b transition-[background-color,box-shadow,border-color] duration-300",
+        isScrolled
+          ? "border-transparent bg-white/90 shadow-[0_6px_24px_-12px_rgba(6,46,64,0.35)] backdrop-blur-md"
+          : "border-secondary/10 bg-white",
+      )}
+    >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4">
         <Link href="/" className="flex items-center">
           <Image
@@ -122,7 +146,10 @@ export function Header() {
             width={1920}
             height={1080}
             priority
-            className="h-30 w-auto"
+            className={cn(
+              "h-30 w-auto origin-left transition-transform duration-300",
+              isScrolled && "scale-90",
+            )}
           />
         </Link>
 

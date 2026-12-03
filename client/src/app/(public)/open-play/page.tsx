@@ -3,6 +3,14 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { apiFetch } from "@/lib/api";
 import { formatHour, toDateKey } from "@/lib/mock-courts";
 import { skillLevelLabel, type Activity } from "@/types/openPlay";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Open Play",
+  description:
+    "Join upcoming DinkHub Open Play sessions: drop-in pickleball by the slot, all skill levels welcome.",
+  alternates: { canonical: "/open-play" },
+};
 
 // Session availability changes constantly (new activities, spots filling
 // up) — always render fresh from the API instead of serving a stale

@@ -1,4 +1,11 @@
 import { FiCalendar, FiClock } from "react-icons/fi";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Past Events",
+  description: "Tournaments, clinics and community events previously held at DinkHub.",
+  alternates: { canonical: "/events/past" },
+};
 
 interface PastEvent {
   title: string;

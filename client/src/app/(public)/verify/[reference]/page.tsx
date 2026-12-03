@@ -10,6 +10,13 @@ import {
 } from "react-icons/fi";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatHour } from "@/lib/mock-courts";
+import type { Metadata } from "next";
+
+// Per-booking page reached from a QR code — never belongs in search results.
+export const metadata: Metadata = {
+  title: "Verify Booking",
+  robots: { index: false, follow: false },
+};
 
 // A booking's status (e.g. pending -> confirmed) can change after this page
 // is first generated — always render fresh instead of serving a stale

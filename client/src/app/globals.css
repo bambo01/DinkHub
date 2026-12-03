@@ -17,3 +17,168 @@ body {
   color: var(--foreground);
   font-family: var(--font-comfortaa), Arial, Helvetica, sans-serif;
 }
+
+/* Typography: Comfortaa (the brand's rounded face) stays for body copy;
+   headings use Montserrat for a firmer, sportier hierarchy. In the base
+   layer so any utility class on a heading still wins. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-montserrat), Arial, Helvetica, sans-serif;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Motion
+   ------------------------------------------------------------------------ */
+
+/* Pre-hydration hiding for elements GSAP will animate in. Only applies when
+   JS can run and the user hasn't asked for reduced motion, so content is
+   never hidden for no-JS visitors or reduced-motion users.
+   Once GSAP takes over it writes an inline style, which stops `:not([style])`
+   matching. If the JS bundle never loads, the fallback animation reveals the
+   content after 3s instead of leaving it invisible. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-enter]:not([style]),
+  [data-scroll-reveal] > :not([style]) {
+    opacity: 0;
+    animation: motion-fallback 0s 3s forwards;
+  }
+}
+
+@keyframes motion-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Small state-change keyframes for booking feedback (selection summary,
+   errors). CSS rather than GSAP: they're one-shot, tiny, and React re-keys
+   the element to replay them. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Hero ambience: balls bob gently, light blobs drift. Transform-only, so
+   they run on the compositor; the hero pauses them while off screen. */
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(8deg);
+  }
+}
+
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, -8%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-6%, 6%, 0) scale(0.96);
+  }
+}
+
+@theme inline {
+  --animate-rise-in: rise-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: pop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-drift: drift 22s ease-in-out infinite alternate;
+}
+
+/* Page transitions (React <ViewTransition>, see app/(public)/template.tsx).
+   New page rises in after the old one fades; short enough to never feel
+   like it delays navigation. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: 140ms ease-in both vt-fade reverse;
+}
+
+::view-transition-new(.page) {
+  animation:
+    220ms ease-out 100ms both vt-fade,
+    360ms cubic-bezier(0.22, 1, 0.36, 1) both vt-rise;
+}
+
+/* Court image morphs from its card into the court page hero. */
+::view-transition-group(.court-image) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Keep the header as a fixed reference point while content transitions. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-rise {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+
+  /* Keep state feedback (colour changes) but drop movement. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

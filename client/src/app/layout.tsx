@@ -3,6 +3,7 @@ import { Comfortaa, Montserrat, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { AuthProvider } from "@/context/AuthContext";
 import { TestNotice } from "@/components/layout/TestNotice";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const comfortaa = Comfortaa({
@@ -22,19 +23,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl = "https://dinkhub-eight.vercel.app";
 const title = "DinkHub (Testing) — Pickleball Booking & Management Platform";
 const description =
   "Testing environment for DinkHub, the all-in-one pickleball booking and management platform. Bookings made here are not official.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title,
+  metadataBase: new URL(SITE_URL),
+  // Child pages set a short title ("Courts") and get the brand suffix.
+  title: { default: title, template: "%s | DinkHub (Testing)" },
   description,
+  // Testing deployment: keep every page out of search results.
+  // Remove when the site goes live (see app/robots.ts).
+  robots: { index: false, follow: false },
   openGraph: {
     title,
     description,
-    url: siteUrl,
+    url: SITE_URL,
     siteName: "DinkHub",
     images: [
       {

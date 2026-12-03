@@ -1,4 +1,5 @@
 import { FiCheck, FiClock, FiUsers } from "react-icons/fi";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { apiFetch } from "@/lib/api";
 import type { Court } from "@/types/court";
@@ -81,7 +82,10 @@ export async function Pricing() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <ScrollReveal
+          className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2"
+          stagger={0.12}
+        >
           {plans.map((plan) => (
             <div
               key={plan.name}
@@ -135,7 +139,7 @@ export async function Pricing() {
               </LinkButton>
             </div>
           ))}
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

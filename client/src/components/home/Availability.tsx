@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { FiCalendar, FiClock, FiMapPin, FiSearch } from "react-icons/fi";
+import { FiCalendar, FiMapPin, FiSearch } from "react-icons/fi";
 import { GiTennisCourt } from "react-icons/gi";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { apiFetch } from "@/lib/api";
-import { earliestBookableHour, formatHour, formatHourRangeShort, toDateKey } from "@/lib/mock-courts";
-import { cn } from "@/lib/utils";
+import { earliestBookableHour, formatHour, toDateKey } from "@/lib/mock-courts";
+import { TimeSlotButton } from "@/components/courts/TimeSlotButton";
 import { hoursFromRanges, courtTypeLabel, type BlockedSlot, type Court } from "@/types/court";
 import type { BookedRange } from "@/types/booking";
 
@@ -196,36 +196,34 @@ export function Availability({ courts }: AvailabilityProps) {
         ) : (
           <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
             {slots.map((hour) => {
-              const isFullyBooked = fullyBookedSlots.includes(hour);
               const isInRange =
                 rangeStart !== null &&
                 hour >= rangeStart &&
                 hour <= (rangeEnd ?? rangeStart);
 
               return (
-                <button
+                <TimeSlotButton
                   key={hour}
-                  type="button"
-                  disabled={isFullyBooked}
-                  onClick={() => handleSlotClick(hour)}
-                  className={cn(
-                    "flex items-center justify-center gap-1 rounded-md border px-2 py-2 text-xs font-medium transition-colors",
-                    isFullyBooked
-                      ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400 line-through"
-                      : isInRange
-                        ? "border-primary bg-primary text-secondary"
-                        : "border-gray-200 text-secondary hover:border-primary hover:bg-primary/10",
-                  )}
-                >
-                  <FiClock className="h-3 w-3" />
-                  {formatHourRangeShort(hour, hour + 1)}
-                </button>
+                  hour={hour}
+                  unavailable={fullyBookedSlots.includes(hour)}
+                  selected={isInRange}
+                  rangeIndex={isInRange ? hour - rangeStart! : 0}
+                  onSelect={handleSlotClick}
+                />
               );
             })}
           </div>
         )}
 
-        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+        {error && (
+          <p
+            key={error}
+            role="alert"
+            className="mt-3 animate-rise-in text-sm text-red-600"
+          >
+            {error}
+          </p>
+        )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
@@ -278,8 +276,15 @@ export function Availability({ courts }: AvailabilityProps) {
         </div>
 
         {searchedRange && (
-          <div className="mt-8 border-t border-gray-200 pt-6">
-            <p className="text-sm font-medium text-secondary">
+          <div
+            // Re-keyed per search so results replay their entrance.
+            key={`${selectedDate}-${searchedRange.start}-${searchedRange.end}`}
+            className="mt-8 border-t border-gray-200 pt-6"
+          >
+            <p
+              role="status"
+              className="animate-rise-in text-sm font-medium text-secondary"
+            >
               {availableCourts.length > 0
                 ? `${availableCourts.length} court${availableCourts.length > 1 ? "s" : ""} available for ${formatHour(searchedRange.start)} – ${formatHour(searchedRange.end + 1)}`
                 : "No courts available for that time."}
@@ -287,10 +292,11 @@ export function Availability({ courts }: AvailabilityProps) {
 
             {availableCourts.length > 0 && (
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {availableCourts.map((court) => (
+                {availableCourts.map((court, index) => (
                   <div
                     key={court.id}
-                    className="overflow-hidden rounded-xl border border-gray-200"
+                    style={{ animationDelay: `${80 + index * 60}ms` }}
+                    className="animate-rise-in overflow-hidden rounded-xl border border-gray-200"
                   >
                     <div className="relative flex h-24 items-center justify-center bg-gradient-to-br from-secondary to-secondary/70">
                       <GiTennisCourt className="h-10 w-10 text-primary/80" />

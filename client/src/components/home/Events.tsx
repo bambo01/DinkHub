@@ -1,4 +1,5 @@
 import { FiArrowRight, FiMapPin, FiUsers } from "react-icons/fi";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { apiFetch } from "@/lib/api";
 import { formatHour, toDateKey } from "@/lib/mock-courts";
@@ -38,7 +39,10 @@ export async function Events() {
           No Open Play sessions scheduled right now — check back soon.
         </p>
       ) : (
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <ScrollReveal
+          className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2"
+          stagger={0.12}
+        >
           {activities.map((activity) => (
             <div
               key={activity.id}
@@ -91,7 +95,7 @@ export async function Events() {
               </div>
             </div>
           ))}
-        </div>
+        </ScrollReveal>
       )}
     </section>
   );

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { FiCheckCircle } from "react-icons/fi";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { LinkButton } from "@/components/ui/LinkButton";
 
 const highlights = [
@@ -11,12 +12,16 @@ const highlights = [
 export function AboutUs() {
   return (
     <section id="about" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20">
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+      <ScrollReveal
+        className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2"
+        stagger={0.15}
+      >
         <div className="relative h-72 overflow-hidden rounded-2xl sm:h-96 lg:h-[420px]">
           <Image
             src="/about.png"
             alt="DinkHub pickleball court booking and management platform"
             fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover object-center"
           />
         </div>
@@ -51,12 +56,12 @@ export function AboutUs() {
           </ul>
 
           <div className="mt-8">
-            <LinkButton href="/features" variant="primary">
-              Explore DinkHub
+            <LinkButton href="/courts" variant="primary">
+              Explore Courts
             </LinkButton>
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }
